@@ -63,6 +63,10 @@ app.use((err, req, res, next) => {
   return res.status(status).json({ error: message });
 });
 
-app.listen(PORT, () => {
-  console.log(`ReFind AI server running on http://localhost:${PORT} (in-memory JS object store)`);
-});
+export default app;
+
+if (!process.env.VERCEL) {
+  app.listen(PORT, () => {
+    console.log(`ReFind AI server running on http://localhost:${PORT} (in-memory JS object store)`);
+  });
+}
