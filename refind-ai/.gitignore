@@ -17,3 +17,6 @@ client/.env
 .DS_Store
 Thumbs.db
 
+# Local JSON data store
+server/data/
+

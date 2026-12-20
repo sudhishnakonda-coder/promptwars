@@ -1,6 +1,7 @@
 import store, {
   addNotification,
   findApprovedClaimForFoundItem,
+  saveStore,
 } from "../config/store.js";
 import {
   evaluateVerificationAnswers,
@@ -99,6 +100,7 @@ export async function createClaim(req, res, next) {
     };
 
     store.claims[id] = claimRecord;
+    saveStore();
 
     addNotification(
       foundItem.user_id,
@@ -222,6 +224,7 @@ export async function verifyClaim(req, res, next) {
 
     claim.answers = answers;
     claim.ai_feedback = JSON.stringify(evaluation);
+    saveStore();
 
     addNotification(
       foundItem.user_id,
@@ -307,6 +310,7 @@ export async function updateClaimStatus(req, res, next) {
       );
     }
 
+    saveStore();
     return res.json({ claim: sanitizeClaimForResponse(claim, true) });
   } catch (err) {
     return next(err);
@@ -370,6 +374,7 @@ export async function confirmRecovery(req, res, next) {
       );
     }
 
+    saveStore();
     return res.json({
       claim: sanitizeClaimForResponse(claim),
       recovered: bothConfirmed,

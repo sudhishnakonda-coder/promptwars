@@ -1,8 +1,13 @@
-/**
- * In-memory JavaScript object store for ReFind AI.
- * Stores users, items (including image Buffers), matches, claims, and notifications.
- */
-const store = {
+import fs from "fs";
+import path from "path";
+import { fileURLToPath } from "url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const DATA_FILE = process.env.VERCEL
+  ? "/tmp/refind-store.json"
+  : path.resolve(__dirname, "../data/store.json");
+
+const defaultData = {
   users: {},
   usersByEmail: {},
   items: {},
@@ -17,6 +22,69 @@ const store = {
     notifications: 1,
   },
 };
+
+function loadStore() {
+  try {
+    if (!fs.existsSync(DATA_FILE)) {
+      return structuredClone(defaultData);
+    }
+    const raw = fs.readFileSync(DATA_FILE, "utf-8");
+    const parsed = JSON.parse(raw);
+
+    // Restore Buffer objects for item images
+    if (parsed.items) {
+      for (const item of Object.values(parsed.items)) {
+        if (typeof item.image_data === "string" && item.image_data.length > 0) {
+          item.image_data = Buffer.from(item.image_data, "base64");
+        } else {
+          item.image_data = null;
+        }
+      }
+    }
+
+    return {
+      ...structuredClone(defaultData),
+      ...parsed,
+      sequences: {
+        ...defaultData.sequences,
+        ...(parsed.sequences || {}),
+      },
+    };
+  } catch {
+    return structuredClone(defaultData);
+  }
+}
+
+/**
+ * JavaScript object store for ReFind AI (persisted to local JSON file).
+ */
+const store = loadStore();
+
+export function saveStore() {
+  try {
+    const dir = path.dirname(DATA_FILE);
+    if (!fs.existsSync(dir)) {
+      fs.mkdirSync(dir, { recursive: true });
+    }
+    const serializable = {
+      ...store,
+      items: Object.fromEntries(
+        Object.entries(store.items).map(([k, item]) => [
+          k,
+          {
+            ...item,
+            image_data: Buffer.isBuffer(item.image_data)
+              ? item.image_data.toString("base64")
+              : null,
+          },
+        ])
+      ),
+    };
+    fs.writeFileSync(DATA_FILE, JSON.stringify(serializable));
+  } catch (err) {
+    console.error("Failed to persist store:", err.message);
+  }
+}
 
 export function toPublicItem(item) {
   const reporter = store.users[item.user_id];
@@ -51,6 +119,7 @@ export function addNotification(userId, message) {
     created_at: new Date().toISOString(),
   };
   store.notifications[id] = notification;
+  saveStore();
   return notification;
 }
 

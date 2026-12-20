@@ -1,4 +1,4 @@
-import store, { addNotification } from "../config/store.js";
+import store, { addNotification, saveStore } from "../config/store.js";
 import { generateStructuredJson } from "../config/gemini.js";
 import { aiMatchResultSchema } from "../utils/validation.js";
 
@@ -134,6 +134,7 @@ export async function findMatchesForItem(itemId) {
         created_at: new Date().toISOString(),
       };
       store.matches[id] = savedMatch;
+      saveStore();
       createdMatches.push(savedMatch);
 
       if (comparison.matchScore >= 70) {

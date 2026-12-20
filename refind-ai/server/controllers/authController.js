@@ -1,5 +1,5 @@
 import bcrypt from "bcrypt";
-import store from "../config/store.js";
+import store, { saveStore } from "../config/store.js";
 import { signToken } from "../middleware/auth.js";
 import { loginSchema, registerSchema } from "../utils/validation.js";
 
@@ -32,6 +32,7 @@ export async function register(req, res, next) {
 
     store.users[id] = userRecord;
     store.usersByEmail[email] = id;
+    saveStore();
 
     const user = {
       id: userRecord.id,

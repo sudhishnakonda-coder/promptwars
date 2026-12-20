@@ -1,4 +1,4 @@
-import store, { toPublicItem } from "../config/store.js";
+import store, { saveStore, toPublicItem } from "../config/store.js";
 import { validateUploadedImage } from "../middleware/upload.js";
 import { analyzeItemImage } from "../services/imageAnalysis.js";
 import { findMatchesForItem } from "../services/matching.js";
@@ -76,6 +76,7 @@ export async function createItem(req, res, next) {
     };
 
     store.items[id] = itemRecord;
+    saveStore();
 
     let matches = [];
     try {
@@ -264,6 +265,7 @@ export async function updateItem(req, res, next) {
           : item.private_details
         : null;
 
+    saveStore();
     return res.json({ item: toPublicItem(item) });
   } catch (err) {
     return next(err);
@@ -300,6 +302,7 @@ export async function deleteItem(req, res, next) {
     }
 
     delete store.items[itemId];
+    saveStore();
     return res.json({ message: "Report deleted successfully." });
   } catch (err) {
     return next(err);

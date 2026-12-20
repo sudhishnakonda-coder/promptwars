@@ -1,4 +1,4 @@
-import store from "../config/store.js";
+import store, { saveStore } from "../config/store.js";
 
 export async function getNotifications(req, res, next) {
   try {
@@ -30,6 +30,7 @@ export async function markNotificationRead(req, res, next) {
     }
 
     notification.is_read = true;
+    saveStore();
     return res.json({ notification });
   } catch (err) {
     return next(err);

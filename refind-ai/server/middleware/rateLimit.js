@@ -5,6 +5,7 @@ export const authLimiter = rateLimit({
   max: 30,
   standardHeaders: true,
   legacyHeaders: false,
+  validate: { xForwardedForHeader: false },
   message: { error: "Too many authentication attempts. Please try again later." },
 });
 
@@ -13,6 +14,7 @@ export const aiLimiter = rateLimit({
   max: 40,
   standardHeaders: true,
   legacyHeaders: false,
+  validate: { xForwardedForHeader: false },
   message: { error: "AI request limit reached. Please wait a few minutes before trying again." },
 });
 
